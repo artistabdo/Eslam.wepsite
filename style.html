@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Digital Burst — Digital Marketing Agency</title>
+  <style>
+    /* ---------- Reset & base ---------- */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      color:#eee;
+      background:#050406;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+    }
+
+
+    /* ---------- Top banner / header ---------- */
+    .topbar{
+      position:fixed;
+      top:0;left:0;right:0;
+      height:72px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:12px 36px;
+      z-index:120;
+      gap:12px;
+      background:linear-gradient(180deg, rgba(5,6,6,0.45), rgba(5,6,6,0.15));
+      border-bottom:1px solid rgba(255,255,255,0.03);
+      backdrop-filter: blur(6px);
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px;
+    }
+    .logo {
+      width:46px;height:46px;border-radius:10px;
+      background:linear-gradient(135deg,#ff4edb,#8a2be2);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:800;color:#050406;font-size:18px;
+      box-shadow: 0 8px 30px rgba(138,43,226,0.15);
+    }
+    .brand-name{
+      font-weight:800; font-size:1rem; letter-spacing:0.6px;
+    }
+    nav.topnav{
+      display:flex;align-items:center;gap:18px;
+    }
+    nav.topnav a{
+      color:#ddd;text-decoration:none;font-weight:600;padding:8px 10px;border-radius:8px;
+    }
+    nav.topnav a:hover{color:#fff;background:rgba(255,255,255,0.03)}
+    .cta{
+      padding:8px 16px;border-radius:999px;background:linear-gradient(90deg,#ff4edb,#8a2be2);
+      color:#06060a;font-weight:800;text-decoration:none;box-shadow:0 8px 24px rgba(138,43,226,0.14);
+    }
+
+    /* ---------- 3D background (visual depth) ---------- */
+    .bg-3d{
+      position:fixed;inset:0;z-index:0;pointer-events:none;
+      perspective:1000px; /* creates depth */
+      overflow:hidden;
+    }
+
+    /* layered wavy planes to simulate 3d depth */
+    .plane{
+      position:absolute;left:50%;transform:translateX(-50%);
+      width:160%;height:50vh;border-radius:40% / 60%;
+      background:linear-gradient(90deg, rgba(255,78,219,0.06), rgba(138,43,226,0.04));
+      filter: blur(22px) contrast(1.05);
+      mix-blend-mode: screen;
+      opacity:0.9;
+    }
+    .plane.p1{ bottom: -10vh; transform-origin:center; transform: translateX(-50%) translateZ(-100px) scale(1.1) rotateX(12deg); background:linear-gradient(90deg,#0b1020,#081021);}
+    .plane.p2{ bottom: 5vh; transform-origin:center; transform: translateX(-50%) translateZ(-30px) scale(1.05) rotateX(8deg); background: radial-gradient(circle at 20% 30%, rgba(138,43,226,0.06), transparent 6%), radial-gradient(circle at 80% 60%, rgba(255,78,219,0.04), transparent 6%);}
+    .plane.p3{ bottom: 25vh; transform-origin:center; transform: translateX(-50%) translateZ(40px) scale(0.95) rotateX(4deg); background: radial-gradient(circle at 30% 50%, rgba(0,247,255,0.03), transparent 6%), radial-gradient(circle at 70% 20%, rgba(255,148,0,0.03), transparent 6%); opacity:0.95;}
+
+    /* animated floating icons (simulate social / marketing / ads) */
+    .float-icon{
+      position:absolute; width:84px; height:84px; border-radius:18px;
+      display:flex;align-items:center;justify-content:center; font-weight:700;
+      color:#050406; font-size:20px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      transform-style:preserve-3d;
+    }
+    /* colored gradient badges */
+    .icon-meta{ background: linear-gradient(135deg,#4a8ef7,#0062ff); left:8%; top:18%; transform:translateZ(80px) rotateY(-12deg); }
+    .icon-google{ background: linear-gradient(135deg,#ffcf00,#34a853); left:30%; top:6%; transform:translateZ(140px) rotateY(6deg); }
+    .icon-tiktok{ background: linear-gradient(135deg,#00f0ff,#ff2dd8); left:52%; top:22%; transform:translateZ(60px) rotateY(-8deg); }
+    .icon-meg{ background: linear-gradient(135deg,#ff8a4d,#ff4edb); left:72%; top:10%; transform:translateZ(120px) rotateY(8deg); }
+    .icon-chart{ background: linear-gradient(135deg,#8a2be2,#00f7ff); left:15%; top:60%; transform:translateZ(30px) rotateY(-6deg); }
+
+    /* floating animation for icons */
+    @keyframes floatY {
+      0% { transform: translateY(0) translateZ(var(--z,0)) rotateY(var(--ry,0)); }
+      50% { transform: translateY(-18px) translateZ(calc(var(--z,0) - 6px)) rotateY(calc(var(--ry,0) + 6deg)); }
+      100% { transform: translateY(0) translateZ(var(--z,0)) rotateY(var(--ry,0)); }
+    }
+    .float-icon{ animation: floatY 6s ease-in-out infinite; }
+
+    /* slight rotation difference per icon using CSS variables */
+    .icon-meta{ --z:140px; --ry:-12deg; animation-duration:6.6s; }
+    .icon-google{ --z:200px; --ry:6deg; animation-duration:7.6s; }
+    .icon-tiktok{ --z:90px; --ry:-8deg; animation-duration:5.6s; }
+    .icon-meg{ --z:160px; --ry:8deg; animation-duration:6.2s; }
+    .icon-chart{ --z:60px; --ry:-6deg; animation-duration:8s; }
+
+    /* small icon look */
+    .float-icon svg { width:46px;height:46px; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.5)); }
+
+    /* ---------- Sections (full-screen) ---------- */
+    main{position:relative; z-index:5;}
+    section.page{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      gap:36px;
+      padding:110px 6vw 60px 6vw; /* top padding accounts for fixed header */
+      position:relative;
+    }
+    .container{
+      max-width:1200px;margin:0 auto;width:100%;
+      display:flex;gap:40px;align-items:center;
+      justify-content:space-between;
+    }
+
+    .left{
+      flex:1; min-width:320px;
+    }
+    .right{
+      flex:1; min-width:300px; display:flex;align-items:center;justify-content:center;
+    }
+
+    /* Hero text style */
+    .kicker{
+      display:inline-block;padding:8px 18px;border-radius:36px;
+      background:linear-gradient(90deg,#ff4edb,#8a2be2);
+      color:#050406;font-weight:800;font-size:0.85rem;margin-bottom:18px;
+      box-shadow: 0 10px 30px rgba(138,43,226,0.12);
+    }
+    h1.title{
+      font-size: clamp(32px, 6vw, 64px);
+      line-height:0.95;
+      margin-bottom:18px;
+      font-weight:800;
+      color:#fff;
+    }
+    h1.title .burst{ background:linear-gradient(90deg,#ff4edb,#8a2be2); -webkit-background-clip:text; color:transparent; }
+    p.lead{ color:#cfcfd3; font-size:1.05rem; max-width:46ch; margin-bottom:22px; }
+
+    .hero-cta{ display:flex; gap:14px; flex-wrap:wrap; }
+    .btn-primary{ padding:12px 18px;border-radius:12px;background:linear-gradient(90deg,#ff4edb,#8a2be2); color:#06060a; text-decoration:none; font-weight:800; }
+    .btn-ghost{ padding:12px 18px;border-radius:12px;border:1px solid rgba(255,255,255,0.06); text-decoration:none;color:#eee; }
+
+    /* hero image circle on right with rainbow halo */
+    .halo{
+      width:360px;height:360px;border-radius:50%;display:inline-block;padding:6px;
+      background: conic-gradient(from 120deg,#ff4edb,#ffb86b,#00f7ff,#6bffb8,#8a2be2);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+    }
+    .halo img{ width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; filter: grayscale(0%) contrast(100%); }
+
+    /* ---------- Services / portfolio / contact styles ---------- */
+    .section-title{ font-size:2rem;margin-bottom:12px;color:#fff;font-weight:800; }
+    .cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; margin-top:18px; }
+    .card{ background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03); }
+    .card h3{ margin-bottom:8px; color:#fff; }
+    .card p{ color:#cfcfd3; font-size:0.95rem; }
+
+    /* contact form */
+    .contact-form{ display:flex; flex-direction:column; gap:12px; width:100%; max-width:520px; }
+    .contact-form input, .contact-form textarea{
+      padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.06); background:rgba(255,255,255,0.03); color:#fff;
+    }
+    .contact-form button{ padding:12px;border-radius:10px;border:0; background:linear-gradient(90deg,#ff4edb,#8a2be2); color:#06060a; font-weight:800; cursor:pointer; }
+
+    /* footer */
+    footer.sitefoot{ text-align:center;padding:28px 12px;color:#9b9aa0;border-top:1px solid rgba(255,255,255,0.02); margin-top:40px; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width:980px){
+      .container{ flex-direction:column-reverse; text-align:center; gap:18px; }
+      .halo{ width:260px;height:260px; }
+      .topbar{ padding:12px 18px; }
+    }
+    @media (max-width:520px){
+      .kicker{ font-size:0.75rem; padding:6px 12px }
+      .title{ font-size:28px }
+      nav.topnav{ display:none } /* simplify nav on small */
+    }
+  </style>
+</head>
+<body>
+    
+
+
+  <!-- Top Banner -->
+  <header class="topbar" role="banner">
+    <div class="brand" aria-hidden="false">
+      <div class="logo">ESLA</div>
+      <div class="brand-name">ESLA MEDIA</div>
+    </div>
+
+    <nav class="topnav" role="navigation" aria-label="Main navigation">
+      <a href="#home">Home</a>
+      <a href="#services">Services</a>
+      <a href="#portfolio">Portfolio</a>
+      <a href="#contact">Contact</a>
+      <a class="cta" href="#contact">Contact Us</a>
+    </nav>
+  </header>
+
+  <!-- 3D Background with floating icons -->
+  <div class="bg-3d" aria-hidden="true">
+    <div class="plane p1"></div>
+    <div class="plane p2"></div>
+    <div class="plane p3"></div>
+
+    <!-- Floating icons (simple SVGs / shapes) -->
+    <div class="float-icon icon-meta" title="Meta (Social)">
+      <!-- stylized M letter as icon -->
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="white" opacity="0.02"/><text x="50%" y="53%" dominant-baseline="middle" text-anchor="middle" font-weight="800" font-size="26" fill="white">M</text></svg>
+    </div>
+
+    <div class="float-icon icon-google" title="Google (Search)">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="white" opacity="0.02"/><text x="50%" y="53%" dominant-baseline="middle" text-anchor="middle" font-weight="800" font-size="26" fill="white">G</text></svg>
+    </div>
+
+    <div class="float-icon icon-tiktok" title="TikTok (Trends)">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="white" opacity="0.02"/><text x="50%" y="53%" dominant-baseline="middle" text-anchor="middle" font-weight="800" font-size="26" fill="white">t</text></svg>
+    </div>
+
+    <div class="float-icon icon-meg" title="Marketing (Ads)">
+      <!-- megaphone simple -->
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20h28l12-8v36L36 44H8z" fill="white" opacity="0.06"/></svg>
+    </div>
+
+    <div class="float-icon icon-chart" title="Analytics">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="34" width="8" height="18" rx="2" fill="white" opacity="0.06"/><rect x="22" y="26" width="8" height="26" rx="2" fill="white" opacity="0.06"/><rect x="36" y="16" width="8" height="36" rx="2" fill="white" opacity="0.06"/></svg>
+    </div>
+  </div>
+
+  <!-- Main content: 4 sections on one page -->
+  <main role="main">
+
+    <!-- HERO / HOME -->
+    <section id="home" class="page" aria-label="Home">
+      <div class="container">
+        <div class="left">
+          <span class="kicker">WORLD-CLASS BRANDED MARKETING</span>
+          <h1 class="title">We Help Your Brand <span class="burst">Burst</span> Onto The Digital Stage</h1>
+          <p class="lead">We are a collective of creative strategists, paid-media experts and data analysts. We design campaigns across Meta, Google and TikTok that drive awareness, engagement and measurable growth.</p>
+          <div class="hero-cta" role="group" aria-label="Hero actions">
+            <a class="btn-primary" href="#contact">Get a Proposal</a>
+            <a class="btn-ghost" href="#portfolio">See Work</a>
+          </div>
+        </div>
+
+        <div class="right" aria-hidden="true">
+          <div class="halo">
+            <!-- placeholder image: replace src with your image -->
+             <img src="IMG/download.jpg" alt="">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services" class="page" aria-label="Services">
+      <div class="container" style="flex-direction:column;align-items:flex-start;">
+        <div style="width:100%;">
+          <div class="section-title">Services</div>
+          <p class="lead" style="margin-bottom:12px;">A full-stack digital marketing offering to accelerate your business — strategy, creative, paid media and analytics.</p>
+
+          <div class="cards" style="margin-top:16px;">
+            <div class="card">
+              <h3>Social Media Strategy</h3>
+              <p>Platform-native content, community growth and influencer collaborations to build brand affinity.</p>
+            </div>
+            <div class="card">
+              <h3>Meta & Instagram Ads</h3>
+              <p>Performance-driven ad funnels, audience segmentation, and creative testing to scale ROAS.</p>
+            </div>
+            <div class="card">
+              <h3>Google & YouTube</h3>
+              <p>Search & video campaigns that capture intent, combined with SEO to improve organic visibility.</p>
+            </div>
+            <div class="card">
+              <h3>TikTok Activation</h3>
+              <p>Trend-led creative and rapid experimentation to reach new, highly engaged audiences.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PORTFOLIO -->
+    <section id="portfolio" class="page" aria-label="Portfolio">
+      <div class="container" style="flex-direction:column;align-items:flex-start;">
+        <div style="width:100%;">
+          <div class="section-title">Selected Work</div>
+          <p class="lead">Campaigns with measurable impact — brand lift, lower CPL and improved lifetime value.</p>
+
+          <div class="cards" style="margin-top:16px;">
+            <div class="card">
+              <h3>Brand Launch — Lifestyle</h3>
+              <p>Launch strategy combining influencer seeding and paid awareness to reach 5M+ impressions.</p>
+            </div>
+            <div class="card">
+              <h3>Retail Performance — Google + Meta</h3>
+              <p>Cross-channel paid strategy that reduced CPL by 38% and increased online sales by 62%.</p>
+            </div>
+            <div class="card">
+              <h3>TikTok Virality — App Growth</h3>
+              <p>Creative vertical ads & trend-led content that boosted installs by 4x in 6 weeks.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="page" aria-label="Contact">
+      <div class="container" style="flex-direction:column;align-items:flex-start;">
+        <div style="width:100%;">
+          <div class="section-title">Let's Talk</div>
+          <p class="lead">Tell us about your goals and we’ll build a tailored plan that suits your brand and budget.</p>
+
+          <div style="display:flex;gap:28px;margin-top:18px;flex-wrap:wrap;">
+            <div style="min-width:260px; max-width:420px;">
+              <p style="color:#cfcfd3;"><strong>Email</strong><br> hr.eslam.ashraf@gmail.com</p>
+              <p style="color:#cfcfd3;"><strong>Phone</strong><br> +20 1116163969</p>
+              <p style="color:#cfcfd3;"><strong>Location</strong><br> Egypt-Cairo-  Maadi</p>
+            </div>
+
+            <form class="contact-form" onsubmit="event.preventDefault(); alert('Thanks — we will contact you shortly!');" aria-label="Contact form">
+              <input type="text" name="name" placeholder="Your name" required>
+              <input type="email" name="email" placeholder="Your email" required>
+              <textarea name="message" rows="6" placeholder="Tell us about your project" required></textarea>
+              <button type="submit">Send Message</button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <footer class="sitefoot" role="contentinfo">
+      &copy; <strong>Digital Burst</strong> 2025 — Crafted for growth across Meta, Google & TikTok.
+    </footer>
+  </main>
+
+  <!-- Minimal JS: highlight nav link on scroll (optional) -->
+  <script>
+    const links = document.querySelectorAll('nav.topnav a[href^="#"]');
+    const sections = Array.from(document.querySelectorAll('section.page'));
+    function onScroll(){
+      const sc = window.scrollY + 120; // header offset
+      for(const sec of sections){
+        const top = sec.offsetTop;
+        const bottom = top + sec.offsetHeight;
+        const id = sec.id;
+        const link = document.querySelector('nav.topnav a[href="#' + id + '"]');
+        if(!link) continue;
+        if(sc >= top && sc < bottom){
+          link.style.background = 'linear-gradient(90deg,#ff4edb,#8a2be2)';
+          link.style.color = '#06060a';
+        } else {
+          link.style.background = 'none';
+          link.style.color = '#ddd';
+        }
+      }
+    }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+  </script>
+</body>
+</html>
